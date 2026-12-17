@@ -9,8 +9,8 @@ jobs:
   build-and-push:
     runs-on: ubuntu-latest
     env:
-      ACR_NAME: demoservervedruna
-      ACR_LOGIN_SERVER: demoservervedruna.azurecr.io
+      ACR_NAME: d0ckerRepository
+      ACR_LOGIN_SERVER: d0ckerrepository.azurecr.io
       ACR_USERNAME: ${{ secrets.ACR_USERNAME }}
       ACR_PASSWORD: ${{ secrets.ACR_PASSWORD }}
 
@@ -41,3 +41,17 @@ jobs:
           mvn clean package -DskipTests -f pokeAPI/pom.xml
           docker build -t $ACR_LOGIN_SERVER/poke-api:${{ github.sha }} ./pokeAPI
           docker push $ACR_LOGIN_SERVER/poke-api:${{ github.sha }}
+
+      # 2. Build & Push Pokemon Frontend
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Build & Push Pokemon Frontend
+        working-directory: ./pokeAPI-front
+        run: |
+          npm ci
+          npm run build
+          docker build -f ../pokeapi-deploy/front/Dockerfile -t $ACR_LOGIN_SERVER/pokeapi-front:${{ github.sha }} .
+          docker push $ACR_LOGIN_SERVER/pokeapi-front:${{ github.sha }}
